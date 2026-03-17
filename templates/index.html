@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIRDEC Test Tenant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0f0f13;
+            color: #e4e4e7;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #1a1a24 0%, #16161e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 48px;
+            width: 100%;
+            max-width: 760px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #e4e4e7, #a1a1aa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #71717a;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #a1a1aa;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        input[type="url"] {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        input[type="url"]:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        input[type="url"]::placeholder {
+            color: #52525b;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: 'SF Mono', monospace;
+            display: none;
+        }
+
+        .result.success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            display: block;
+        }
+
+        .result.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            display: block;
+        }
+
+        /* Stream status indicator */
+        .stream-status {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .stream-status.active {
+            display: block;
+        }
+
+        .suggestions {
+            margin-top: 24px;
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.02);
+            display: none;
+        }
+
+        .suggestions.active {
+            display: block;
+        }
+
+        .suggestions h2 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #a1a1aa;
+            margin-bottom: 12px;
+        }
+
+        .suggestion-block {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .suggestion-block::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: rgba(99, 102, 241, 0.7);
+        }
+
+        .suggestion-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .suggestion-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .suggestion-label {
+            font-size: 12px;
+            color: #a5b4fc;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .copy-btn {
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .suggestion-value {
+            font-size: 14px;
+            color: #e4e4e7;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .author-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .author-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .author-name {
+            font-size: 14px;
+            color: #f8fafc;
+            font-weight: 600;
+        }
+
+        .author-meta {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .stream-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stream-header .workflow-id {
+            font-family: 'SF Mono', monospace;
+            font-size: 12px;
+            color: #71717a;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-badge.processing {
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid rgba(250, 204, 21, 0.2);
+            color: #facc15;
+        }
+
+        .status-badge.success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+        }
+
+        .status-badge.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .status-badge.success .pulse,
+        .status-badge.error .pulse {
+            animation: none;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <span class="badge">test-tenant</span>
+        <h1>Process PDF URL</h1>
+        <p class="subtitle">Send a PDF URL to the AIRDEC backend to extract metadata.</p>
+
+        <div class="input-group">
+            <label for="urlInput">PDF URL</label>
+            <input type="url" id="urlInput" placeholder="https://example.com/document.pdf" required>
+        </div>
+
+        <button class="btn" id="submitBtn" disabled>Create Workflow</button>
+
+        <div class="result" id="result"></div>
+
+        <div class="stream-status" id="streamStatus">
+            <div class="stream-header">
+                <span>Workflow</span>
+                <span class="workflow-id" id="workflowId"></span>
+            </div>
+            <div class="status-badge processing" id="statusBadge">
+                <span class="pulse"></span>
+                <span id="statusText">PROCESSING</span>
+            </div>
+        </div>
+
+        <div class="suggestions" id="suggestions">
+            <h2>Suggestions</h2>
+            <div id="suggestionsBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultEl = document.getElementById('result');
+        const streamStatus = document.getElementById('streamStatus');
+        const workflowIdEl = document.getElementById('workflowId');
+        const statusBadge = document.getElementById('statusBadge');
+        const statusText = document.getElementById('statusText');
+        const suggestionsEl = document.getElementById('suggestions');
+        const suggestionsBody = document.getElementById('suggestionsBody');
+
+        function normalizeStatus(value) {
+            if (value === null || value === undefined) return '';
+            return String(value).trim().toUpperCase();
+        }
+
+        function statusToBadgeClass(status) {
+            if (status === 'SUCCESS') return 'status-badge success';
+            if (status === 'ERROR') return 'status-badge error';
+            return 'status-badge processing';
+        }
+
+        urlInput.addEventListener('input', () => {
+            const url = urlInput.value.trim();
+            submitBtn.disabled = !url.startsWith('http');
+        });
+
+        submitBtn.addEventListener('click', async () => {
+            const url = urlInput.value.trim();
+            if (!url) return;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span>Creating...';
+            resultEl.className = 'result';
+            streamStatus.className = 'stream-status';
+            suggestionsEl.className = 'suggestions';
+            suggestionsBody.innerHTML = '';
+
+            try {
+                const res = await fetch('/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    showResult('Workflow created! Streaming status...', false);
+                    startStream(data.workflow_id, data.stream_url);
+                } else {
+                    showResult(data.detail || 'Something went wrong', true);
+                }
+            } catch (err) {
+                showResult('Network error: ' + err.message, true);
+            }
+
+            submitBtn.innerHTML = 'Create Workflow';
+            submitBtn.disabled = false;
+        });
+
+        function startStream(workflowId, streamUrl) {
+            workflowIdEl.textContent = workflowId;
+            statusBadge.className = statusToBadgeClass('PROCESSING');
+            statusText.textContent = 'PROCESSING';
+            streamStatus.className = 'stream-status active';
+
+            const source = new EventSource(streamUrl);
+
+            source.onmessage = async (event) => {
+                let payload = null;
+                let status = '';
+                try {
+                    payload = JSON.parse(event.data);
+                    status = normalizeStatus(payload.status);
+                } catch (e) {
+                    status = normalizeStatus(event.data);
+                }
+
+                if (!status) return;
+
+                statusText.textContent = status;
+                statusBadge.className = statusToBadgeClass(status);
+
+                if (status === 'SUCCESS') {
+                    source.close();
+                    await loadSuggestions(workflowId);
+                } else if (status === 'ERROR') {
+                    source.close();
+                }
+            };
+
+            source.onerror = () => {
+                statusText.textContent = 'DISCONNECTED';
+                statusBadge.className = 'status-badge error';
+                source.close();
+            };
+        }
+
+        function showResult(text, isError) {
+            resultEl.textContent = text;
+            resultEl.className = 'result ' + (isError ? 'error' : 'success');
+        }
+
+        async function loadSuggestions(workflowId) {
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+            let lastData = null;
+            for (let attempt = 1; attempt <= 12; attempt++) {
+                try {
+                    const res = await fetch(`/workflows/${workflowId}`);
+                    const data = await res.json();
+                    lastData = data;
+                    if (!res.ok) {
+                        showResult(data.detail || 'Could not fetch workflow data', true);
+                        return;
+                    }
+
+                    const suggestions = extractSuggestions(data);
+                    if (suggestions && suggestions.length > 0) {
+                        renderSuggestions(suggestions);
+                        return;
+                    }
+                } catch (err) {
+                    showResult('Network error while fetching suggestions: ' + err.message, true);
+                    return;
+                }
+
+                await sleep(500);
+            }
+
+            renderSuggestions(lastData || {});
+        }
+
+        function asObjectMaybe(value) {
+            if (typeof value !== 'string') return value;
+            try {
+                return JSON.parse(value);
+            } catch (_) {
+                return value;
+            }
+        }
+
+        function extractSuggestions(payload) {
+            if (!payload) return [];
+
+            const root = asObjectMaybe(payload);
+            if (Array.isArray(root)) return root;
+
+            if (root && Array.isArray(root.suggestions)) return root.suggestions;
+
+            const result1 = asObjectMaybe(root && root.result);
+            if (Array.isArray(result1)) return result1;
+            if (result1 && Array.isArray(result1.suggestions)) return result1.suggestions;
+
+            const result2 = asObjectMaybe(result1 && result1.result);
+            if (Array.isArray(result2)) return result2;
+            if (result2 && Array.isArray(result2.suggestions)) return result2.suggestions;
+
+            return [];
+        }
+
+        function renderSuggestions(payload) {
+            const suggestions = extractSuggestions(payload);
+
+            if (!Array.isArray(suggestions) || suggestions.length === 0) {
+                const raw = asObjectMaybe(payload);
+                const rawText = typeof raw === 'string' ? raw : JSON.stringify(raw, null, 2);
+                suggestionsBody.innerHTML = `
+                    <div class="suggestion-block">
+                        <div class="suggestion-header">
+                            <div class="suggestion-label">Suggestions</div>
+                            <button class="copy-btn" type="button" id="copyRawBtn">Copy raw</button>
+                        </div>
+                        <div class="suggestion-value">No suggestions available.\n\nRaw response:\n${rawText}</div>
+                    </div>
+                `;
+                const copyRawBtn = document.getElementById('copyRawBtn');
+                if (copyRawBtn) {
+                    copyRawBtn.addEventListener('click', async () => {
+                        try { await navigator.clipboard.writeText(rawText); } catch (_) { }
+                    });
+                }
+                suggestionsEl.className = 'suggestions active';
+                return;
+            }
+
+            suggestionsBody.innerHTML = '';
+
+            function fieldLabel(field) {
+                if (field === 'title') return 'Title';
+                if (field === 'description') return 'Abstract';
+                if (field === 'creators') return 'Creators';
+                return field || 'Suggestion';
+            }
+
+            async function copyText(text) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch (e) {
+                    // Clipboard API may be unavailable; ignore.
+                }
+            }
+
+            for (const suggestion of suggestions) {
+                const block = document.createElement('div');
+                block.className = 'suggestion-block';
+
+                const header = document.createElement('div');
+                header.className = 'suggestion-header';
+
+                const label = document.createElement('div');
+                label.className = 'suggestion-label';
+                label.textContent = fieldLabel(suggestion.field);
+
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'copy-btn';
+                copyBtn.type = 'button';
+                copyBtn.textContent = 'Copy';
+
+                header.appendChild(label);
+                header.appendChild(copyBtn);
+
+                const value = document.createElement('div');
+                value.className = 'suggestion-value';
+
+                if ((suggestion.field === 'creators' || suggestion.field === 'authors') && Array.isArray(suggestion.value)) {
+                    const list = document.createElement('div');
+                    list.className = 'author-list';
+                    suggestion.value.forEach((author) => {
+                        const item = document.createElement('div');
+                        item.className = 'author-item';
+
+                        const name = document.createElement('div');
+                        name.className = 'author-name';
+                        name.textContent = author.name || 'Unknown';
+
+                        const meta = document.createElement('div');
+                        meta.className = 'author-meta';
+                        const parts = [];
+                        if (author.affiliation) parts.push(author.affiliation);
+                        if (author.orcid) parts.push(author.orcid);
+                        meta.textContent = parts.join(' • ');
+
+                        item.appendChild(name);
+                        if (meta.textContent) {
+                            item.appendChild(meta);
+                        }
+                        list.appendChild(item);
+                    });
+
+                    value.appendChild(list);
+                    copyBtn.addEventListener('click', () => copyText(JSON.stringify(suggestion.value, null, 2)));
+                } else if (typeof suggestion.value === 'string') {
+                    value.textContent = suggestion.value;
+                    copyBtn.addEventListener('click', () => copyText(suggestion.value));
+                } else {
+                    const asText = JSON.stringify(suggestion.value, null, 2);
+                    value.textContent = asText;
+                    copyBtn.addEventListener('click', () => copyText(asText));
+                }
+
+                block.appendChild(header);
+                block.appendChild(value);
+                suggestionsBody.appendChild(block);
+            }
+
+            suggestionsEl.className = 'suggestions active';
+        }
+    </script>
+</body>
+
+</html>
